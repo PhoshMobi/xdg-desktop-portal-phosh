@@ -284,6 +284,13 @@ async fn ashpd_main(options: &Options, sender: mpsc::Sender<Message>, main_loop:
         builder
     };
 
+    builder = if bin_config::BACKGROUND {
+        glib::g_debug!(LOG_DOMAIN, "Add interface: Background");
+        builder.background(requesters::Background::new())
+    } else {
+        builder
+    };
+
     builder = if bin_config::FILE_CHOOSER {
         glib::g_debug!(LOG_DOMAIN, "Add interface: FileChooser");
         builder.file_chooser(requesters::FileChooser::new(sender.clone()))
