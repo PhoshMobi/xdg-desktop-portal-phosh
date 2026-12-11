@@ -238,11 +238,11 @@ async fn ashpd_main(options: &Options, sender: mpsc::Sender<Message>, main_loop:
             return;
         }
     };
-    let mut flags = RequestNameFlags::AllowReplacement | RequestNameFlags::DoNotQueue;
+    let mut flags = RequestNameFlags::ALLOW_REPLACEMENT | RequestNameFlags::DO_NOT_QUEUE;
 
     if options.replace {
         glib::g_debug!(LOG_DOMAIN, "Replacing existing instance");
-        flags |= RequestNameFlags::ReplaceExisting;
+        flags |= RequestNameFlags::REPLACE_EXISTING;
     }
     builder = builder.with_flags(flags);
 
