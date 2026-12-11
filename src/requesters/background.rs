@@ -48,7 +48,6 @@ impl Background {
         let toplevel_tracker = ToplevelTracker::spawn({
             let emitter = emitter.clone();
             move || {
-                // FIXME: ashpd never calls `set_signal_emitter()` so this is a no-op for now.
                 let Some(emitter) = emitter.get().cloned() else {
                     return;
                 };

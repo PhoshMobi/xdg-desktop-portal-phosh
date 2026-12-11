@@ -23,8 +23,7 @@ dependencies = [
 [[package]]
 name = "ashpd"
 version = "0.14.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b60a01f4fbcba6a522ec4d285893bd0ce36f5987a8b3bf636e6aeb2d2acdf8ac"
+source = "git+https://github.com/agx/ashpd?rev=63a3492a56a0eea7d9c27b3651f161deb5402d2d#63a3492a56a0eea7d9c27b3651f161deb5402d2d"
 dependencies = [
  "async-trait",
  "bitflags",
