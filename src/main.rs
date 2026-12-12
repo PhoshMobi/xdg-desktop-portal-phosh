@@ -10,6 +10,7 @@ use std::boxed::Box;
 use std::collections::HashMap;
 use std::process::ExitCode;
 
+use ashpd::backend::CallerAuthorization;
 use ashpd::zbus::fdo::RequestNameFlags;
 use gtk::glib;
 use tokio::runtime::Runtime;
@@ -42,6 +43,7 @@ A backend implementation of XDG Desktop Portal for Phosh environment in Rust.
   -h, --help\t\tPrint this help and exit.
   -r, --replace\t\tReplace existing instance.
   -v, --verbose\t\tPrint debug information.
+  --no-caller-check\tAccept requests from any D-Bus peer.
   --version\t\tPrint version information and exit.
 
 XDG Desktop Portal allows Flatpak apps, and other desktop containment frameworks, to interact with
@@ -53,6 +55,7 @@ portals and their purpose.
 Please report issues at https://gitlab.gnome.org/World/Phosh/xdg-desktop-portal-phosh/-/issues.";
 
 struct Options {
+    pub no_caller_check: bool,
     pub replace: bool,
     pub verbose: bool,
 }
@@ -60,6 +63,7 @@ struct Options {
 impl Options {
     pub fn new() -> Self {
         Options {
+            no_caller_check: false,
             replace: false,
             verbose: false,
         }
@@ -81,6 +85,9 @@ fn handle_cli() -> Result<Options, ExitCode> {
                 let help = gettextf(HELP, &[&name, &name]);
                 println!("{help}");
                 return Err(ExitCode::SUCCESS);
+            }
+            "--no-caller-check" => {
+                options.no_caller_check = true;
             }
             "-r" | "--replace" => {
                 options.replace = true;
@@ -238,13 +245,21 @@ async fn ashpd_main(options: &Options, sender: mpsc::Sender<Message>, main_loop:
             return;
         }
     };
-    let mut flags = RequestNameFlags::AllowReplacement | RequestNameFlags::DoNotQueue;
+    let mut flags = RequestNameFlags::ALLOW_REPLACEMENT | RequestNameFlags::DO_NOT_QUEUE;
 
     if options.replace {
         glib::g_debug!(LOG_DOMAIN, "Replacing existing instance");
-        flags |= RequestNameFlags::ReplaceExisting;
+        flags |= RequestNameFlags::REPLACE_EXISTING;
     }
     builder = builder.with_flags(flags);
+
+    if options.no_caller_check {
+        glib::g_warning!(
+            LOG_DOMAIN,
+            "Caller check disabled, accepting requests from any peer"
+        );
+        builder = builder.with_caller_authorization(CallerAuthorization::allow_all());
+    }
 
     builder = builder.with_name_lost(glib::clone!(
         #[strong]
