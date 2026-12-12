@@ -278,7 +278,12 @@ mod imp {
 
             match mode {
                 FileSelectorMode::OpenFile | FileSelectorMode::SaveFile => {
+                    let recent_manager = gtk::RecentManager::default();
                     for uri in uris {
+                        if matches!(mode, FileSelectorMode::OpenFile) {
+                            // TODO: Use _full to add application info
+                            recent_manager.add_item(&uri);
+                        }
                         let uri = Uri::parse(&uri).unwrap();
                         files = files.uri(uri);
                     }
