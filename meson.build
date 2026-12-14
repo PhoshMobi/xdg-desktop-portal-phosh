@@ -19,6 +19,7 @@ phrosh_dbus_name = 'org.freedesktop.impl.portal.desktop.phrosh'
 phrosh_interfaces = [
   'org.freedesktop.impl.portal.Account',
   'org.freedesktop.impl.portal.AppChooser',
+  'org.freedesktop.impl.portal.Background',
   'org.freedesktop.impl.portal.FileChooser',
   'org.freedesktop.impl.portal.Wallpaper',
 ]
